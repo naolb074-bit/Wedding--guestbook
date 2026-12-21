@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naol &amp; Samrawit - Guest book and photos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ivory:#F8F1DC;--olive:#556B2F;--olive-dark:#2F3A14;--cyan:#00D1E8;--gold:#C9A24B;--card:#FFFDF5;--line:#D9CFAE}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ivory);color:var(--olive-dark);font:16px/1.6 "Nunito Sans",system-ui,sans-serif}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0}
+header{background:var(--olive);color:var(--ivory);text-align:center;padding:44px 20px 28px}
+header h1{font-size:clamp(38px,9vw,60px);line-height:1.05}
+header p{margin:10px auto 0;max-width:30ch;font-size:17px}
+header .rule{width:56px;height:3px;background:var(--cyan);margin:18px auto 0}
+nav{position:sticky;top:0;z-index:5;display:flex;justify-content:center;gap:6px;background:var(--ivory);border-bottom:1px solid var(--line);padding:8px}
+nav a{color:var(--olive-dark);text-decoration:none;padding:8px 14px;border-radius:999px;font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--olive);color:var(--ivory);outline:none}
+main{max-width:760px;margin:0 auto;padding:8px 18px 56px}
+section{padding-top:36px}
+h2{font-size:32px;margin-bottom:6px}
+.sub{margin:0 0 16px;color:#5c6638}
+form{display:grid;gap:10px}
+label{font-weight:600;font-size:15px}
+input[type=text],textarea{width:100%;font:inherit;color:var(--olive-dark);background:var(--card);border:1.5px solid var(--olive);border-radius:10px;padding:11px 12px}
+textarea{min-height:110px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,.thumb:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 20px;background:var(--olive);color:var(--ivory);cursor:pointer;border-bottom:3px solid var(--cyan);display:inline-block;text-align:center}
+button:hover,.btn:hover{background:#465a25}
+.btn.gold{background:var(--gold);color:var(--olive-dark);border-bottom-color:var(--olive)}
+.note{font-size:14px;min-height:1.4em;margin:2px 0 0}
+.err{color:#9b2c1d}
+.msgs{display:grid;gap:12px;margin-top:6px}
+.msg{background:var(--card);border-left:4px solid var(--cyan);padding:12px 14px;border-radius:0 10px 10px 0}
+.msg b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:21px;color:var(--olive)}
+.msg time{font-size:13px;color:#7a8355}
+.msg p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.thumb{padding:0;border:0;border-radius:10px;overflow:hidden;aspect-ratio:1;background:var(--line);cursor:zoom-in;border-bottom:0}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.empty{padding:22px;border:1.5px dashed var(--line);border-radius:10px;text-align:center;color:#6f7848}
+dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}
+dialog::backdrop{background:rgba(47,58,20,.88)}
+dialog img{max-width:96vw;max-height:84vh;display:block;border-radius:8px;margin:auto}
+dialog button{display:block;margin:12px auto 0}
+footer{text-align:center;padding:24px;background:var(--olive-dark);color:var(--ivory);font-size:15px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Naol &amp; Samrawit</h1>
+  <p>Thank you for celebrating with us. Leave a message and share your photos.</p>
+  <div class="rule"></div>
+</header>
+<nav aria-label="Sections">
+  <a href="#sign">Sign</a><a href="#photos">Photos</a><a href="#messages">Messages</a>
+</nav>
+<main>
+  <p id="setup" class="empty" hidden>Add your Supabase Project URL and publishable key in index.html to turn on messages and photos.</p>
+
+  <section id="sign">
+    <h2>Sign the guest book</h2>
+    <p class="sub">Write a few words for the happy couple.</p>
+    <form id="msgForm">
+      <label for="name">Your name</label>
+      <input id="name" type="text" maxlength="60" autocomplete="name" required>
+      <label for="message">Your message</label>
+      <textarea id="message" maxlength="800" required></textarea>
+      <button type="submit">Sign the guest book</button>
+      <p id="msgNote" class="note" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section id="photos">
+    <h2>Photo gallery</h2>
+    <p class="sub">Add your photos from the day. Tap a photo to see it larger.</p>
+    <input id="file" type="file" accept="image/*" multiple hidden>
+    <label for="file" class="btn gold">Upload photos</label>
+    <p id="upNote" class="note" aria-live="polite"></p>
+    <div id="grid" class="grid"></div>
+    <p id="noPhotos" class="empty" hidden>No photos yet. Be the first to add one.</p>
+  </section>
+
+  <section id="messages">
+    <h2>Messages from guests</h2>
+    <p class="sub" id="count"></p>
+    <div id="msgs" class="msgs"></div>
+    <p id="noMsgs" class="empty" hidden>No messages yet. Be the first to sign.</p>
+  </section>
+</main>
+<footer>With love, Naol &amp; Samrawit</footer>
+
+<dialog id="box" aria-label="Photo viewer">
+  <img id="big" alt="Guest photo">
+  <button type="button" id="close">Close</button>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL = "https://muimdlpnlhugoqoarixz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_X06b9xZPQ5a59Srg6YfYgQ_Cb41R4uz";
+const BUCKET = "guest-photos";
+const TABLE = "guest_messages";
+
+const $ = id => document.getElementById(id);
+const configured = !SUPABASE_URL.startsWith("PASTE") && !SUPABASE_KEY.startsWith("PASTE");
+const sb = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+if (!configured) $("setup").hidden = false;
+
+function say(el, text, bad){ el.textContent = text; el.className = "note" + (bad ? " err" : ""); }
+
+async function loadMessages(){
+  if (!sb) return;
+  const { data, error } = await sb.from(TABLE).select("name,message,created_at").order("created_at",{ascending:false}).limit(300);
+  const box = $("msgs"); box.replaceChildren();
+  if (error){ say($("count"), "Messages could not load. Please refresh.", true); return; }
+  $("noMsgs").hidden = data.length > 0;
+  $("count").textContent = data.length ? data.length + (data.length === 1 ? " message" : " messages") : "";
+  for (const m of data){
+    const d = document.createElement("div"); d.className = "msg";
+    const b = document.createElement("b"); b.textContent = m.name;
+    const t = document.createElement("time"); t.textContent = new Date(m.created_at).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
+    const p = document.createElement("p"); p.textContent = m.message;
+    d.append(b,t,p); box.append(d);
+  }
+}
+
+$("msgForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!sb) return say($("msgNote"), "Add your Supabase details first.", true);
+  const name = $("name").value.trim(), message = $("message").value.trim();
+  if (!name || !message) return say($("msgNote"), "Enter your name and a message.", true);
+  say($("msgNote"), "Signing...");
+  const { error } = await sb.from(TABLE).insert({ name, message });
+  if (error) return say($("msgNote"), "Could not save your message. Please try again.", true);
+  $("msgForm").reset();
+  say($("msgNote"), "Thank you! Your message is in the guest book.");
+  loadMessages();
+});
+
+async function loadPhotos(){
+  if (!sb) return;
+  const { data, error } = await sb.storage.from(BUCKET).list("", { limit: 300, sortBy: { column: "created_at", order: "desc" } });
+  const grid = $("grid"); grid.replaceChildren();
+  if (error){ say($("upNote"), "Photos could not load. Please refresh.", true); return; }
+  const files = data.filter(f => f.id);
+  $("noPhotos").hidden = files.length > 0;
+  for (const f of files){
+    const url = sb.storage.from(BUCKET).getPublicUrl(f.name).data.publicUrl;
+    const b = document.createElement("button"); b.type = "button"; b.className = "thumb"; b.setAttribute("aria-label","View photo");
+    const img = document.createElement("img"); img.src = url; img.alt = "Guest photo"; img.loading = "lazy";
+    b.append(img); b.addEventListener("click", () => { $("big").src = url; $("box").showModal(); });
+    grid.append(b);
+  }
+}
+
+$("file").addEventListener("change", async e => {
+  if (!sb) return say($("upNote"), "Add your Supabase details first.", true);
+  const files = [...e.target.files]; if (!files.length) return;
+  let done = 0, failed = 0;
+  for (const f of files){
+    say($("upNote"), "Uploading " + (done + failed + 1) + " of " + files.length + "...");
+    if (!f.type.startsWith("image/") || f.size > 15 * 1024 * 1024){ failed++; continue; }
+    const ext = (f.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,5) || "jpg";
+    const path = Date.now() + "-" + Math.random().toString(36).slice(2,8) + "." + ext;
+    const { error } = await sb.storage.from(BUCKET).upload(path, f, { contentType: f.type });
+    error ? failed++ : done++;
+  }
+  e.target.value = "";
+  say($("upNote"), failed ? done + " uploaded, " + failed + " failed. Photos must be images under 15 MB." : "Thank you! " + done + (done === 1 ? " photo" : " photos") + " added.", !!failed);
+  loadPhotos();
+});
+
+$("close").addEventListener("click", () => $("box").close());
+$("box").addEventListener("click", e => { if (e.target === $("box")) $("box").close(); });
+
+loadMessages(); loadPhotos();
+</script>
+</body>
+</html>
